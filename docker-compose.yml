@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: ejaj_backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      BACKEND_URL: http://backend:8080
+      FRONTEND_URL: http://dashboard:3000
+      ALLOWED_ORIGINS: http://localhost:3000,http://dashboard:3000,*
+      SSE_PING_INTERVAL: 15000
+    env_file:
+      - apps/backend/.env
+    networks:
+      - ejajnet
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    volumes:
+      # Mount for logs and temporary files
+      - ./tmp:/tmp
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+    container_name: ejaj_dashboard
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_BACKEND_URL: http://localhost:8080
+      NEXT_PUBLIC_WS_URL: ws://localhost:8080
+    env_file:
+      - apps/dashboard/.env
+    networks:
+      - ejajnet
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+networks:
+  ejajnet:
+    driver: bridge
+    name: ejaj_network
+
+volumes:
+  tmp:
+    driver: local

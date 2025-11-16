@@ -1,0 +1,62 @@
+name: Production Smoke Test
+
+on:
+  deployment_status:
+    types: [success]
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    if: github.event.deployment_status.state == 'success'
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      - name: Install tests
+        run: pnpm install
+
+      - name: Backend health test
+        run: |
+          echo "Checking backend health..."
+          curl -f "$BACKEND_URL/health" || exit 1
+
+      - name: Dashboard availability test
+        run: |
+          echo "Checking dashboard render..."
+          curl -f "$FRONTEND_URL" || exit 1
+
+      - name: Backend SSE test
+        run: |
+          echo "Checking SSE endpoint..."
+          curl -N --max-time 5 "$BACKEND_URL/api/events/stream" > /dev/null || exit 1
+
+      - name: Backend WebSocket test
+        run: |
+          echo "Testing WebSocket..."
+          node - <<'EOF'
+          import WebSocket from "ws";
+          const ws = new WebSocket(process.env.WS_URL);
+          const timeout = setTimeout(() => {
+            console.error("Timeout");
+            process.exit(1);
+          }, 4000);
+          ws.on("open", () => {
+            clearTimeout(timeout);
+            process.exit(0);
+          });
+          ws.on("error", () => process.exit(1));
+          EOF
+
+    env:
+      BACKEND_URL: ${{ secrets.PROD_BACKEND_URL }}
+      FRONTEND_URL: ${{ secrets.PROD_FRONTEND_URL }}
+      WS_URL: ${{ secrets.PROD_WS_URL }}

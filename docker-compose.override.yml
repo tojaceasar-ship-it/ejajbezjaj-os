@@ -1,0 +1,36 @@
+version: "3.9"
+
+# Override file for development environment
+# This file is automatically merged with docker-compose.yml when running `docker-compose up`
+
+services:
+  backend:
+    environment:
+      NODE_ENV: development
+      ALLOWED_ORIGINS: http://localhost:3000,http://dashboard:3000,*
+    ports:
+      - "8080:8080"
+    volumes:
+      # Mount source code for hot reloading during development
+      - ./apps/backend/src:/app/src
+      - ./apps/backend/package.json:/app/package.json
+      - ./tmp:/tmp
+    command: ["npm", "run", "dev"]
+
+  dashboard:
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_BACKEND_URL: http://localhost:8080
+      NEXT_PUBLIC_WS_URL: ws://localhost:8080
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount source code for hot reloading during development
+      - ./apps/dashboard:/app
+      - /app/node_modules
+      - /app/.next
+    command: ["npm", "run", "dev"]
+
+networks:
+  ejajnet:
+    driver: bridge
