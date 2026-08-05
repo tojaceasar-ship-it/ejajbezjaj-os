@@ -1,0 +1,18 @@
+{
+  "name": "@ejajbezjaj/semantic-dsl",
+  "version": "1.0.0",
+  "description": "Semantic DSL - Compressed language for inter-agent communication",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "typescript": "^5.3.3",
+    "vitest": "^1.1.0"
+  }
+}

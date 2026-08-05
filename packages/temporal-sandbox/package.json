@@ -1,0 +1,22 @@
+{
+  "name": "@ejajbezjaj/temporal-sandbox",
+  "version": "1.0.0",
+  "description": "Temporal Sandbox - Time-travel mechanism for system state snapshots",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "uuid": "^9.0.0",
+    "deep-copy": "^1.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "@types/uuid": "^9.0.7",
+    "typescript": "^5.3.3",
+    "vitest": "^1.1.0"
+  }
+}
